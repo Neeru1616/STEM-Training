@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MNIST Digit Classifier</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            width: 300px;
+            margin: auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            margin: 15px 0;
+        }
+
+        button {
+            background: #00c6ff;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0072ff;
+        }
+
+        #preview {
+            margin-top: 15px;
+            max-width: 100px;
+            border-radius: 10px;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🧠 Digit Predictor</h1>
+
+        <input type="file" id="fileInput" accept="image/*">
+        <br>
+
+        <img id="preview" />
+
+        <br>
+        <button onclick="predict()">Predict</button>
+
+        <div class="loader" id="loader">⏳ Predicting...</div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const apiUrl = "https://stem-3.onrender.com"; // 🔁 CHANGE THIS
+
+        const fileInput = document.getElementById("fileInput");
+        const preview = document.getElementById("preview");
+
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+            }
+        });
+
+        async function predict() {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert("Please select an image");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            document.getElementById("loader").style.display = "block";
+            document.getElementById("result").innerText = "";
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                document.getElementById("loader").style.display = "none";
+
+                if (data.prediction !== undefined) {
+                    document.getElementById("result").innerText = "Prediction: " + data.prediction;
+                } else {
+                    document.getElementById("result").innerText = "Error: " + data.error;
+                }
+
+            } catch (error) {
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("result").innerText = "Server error";
+            }
+        }
+    </script>
+
+</body>
+</html>
